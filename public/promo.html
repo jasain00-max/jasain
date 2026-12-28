@@ -1,0 +1,9 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Promo jasa.in</title>
+<style>body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:#f3f6fc;color:#1f2937}main{max-width:480px;margin:auto}article{background:#fff;border-radius:14px;overflow:hidden;margin-bottom:16px}img{width:100%;display:block}p{padding:0 14px;white-space:pre-wrap}a{color:#0e3a8c;font-weight:700}</style></head>
+<body><main><h1>Promo jasa.in</h1><a href="index.html">Pesan layanan →</a><div id="list"><p>Memuat promo…</p></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script><script src="firebase-config.js"></script>
+<script>
+firebase.initializeApp(window.JASA_FIREBASE);
+firebase.database().ref('promos').limitToLast(12).on('value',s=>{const list=document.getElementById('list'),items=Object.values(s.val()||{}).reverse();list.textContent=items.length?'':'Belum ada promo.';
+ items.forEach(x=>{const a=document.createElement('article'),i=new Image(),p=document.createElement('p');if(/^data:image\/jpeg;base64,/.test(x.image)){i.src=x.image;i.alt=x.title||'Promo';a.append(i)}p.textContent=x.caption||'';a.append(p);list.append(a)})});
+</script></body></html>

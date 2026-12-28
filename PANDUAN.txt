@@ -1,0 +1,19 @@
+PANDUAN RILIS jasa.in (Firebase)
+Perlu: Node.js 22, dan paket Blaze (wajib untuk Cloud Functions; pasang budget alert).
+1. Console project "jasa-in": Authentication > aktifkan Email/Password.
+2. Realtime Database > pastikan sudah dibuat (Singapore).
+3. Authentication > Add user: jasain00@gmail.com + sandi BARU minimal 10 karakter. Salin UID.
+4. Realtime Database > Data > kunci admin_uid di akar = UID tadi.
+5. Di folder ini:
+     npm install -g firebase-tools
+     firebase login
+     cd functions && npm install && cd ..
+6. Salin secrets.contoh.json jadi secrets.json, isi (minimal MIDTRANS_SERVER_KEY Sandbox), lalu:
+     firebase functions:secrets:set JASA_SECRETS --data-file secrets.json
+     firebase deploy
+   Hapus secrets.json setelahnya. Mengubah rahasia = ulangi langkah 6.
+7. Midtrans > Payment Notification URL: https://jasa-in.web.app/api
+8. Buka https://jasa-in.web.app/jasain-ops.html (username Admin1) SEKALI agar kategori terisi.
+9. Uji: daftar mitra > setujui > pesan > bayar sandbox > status LUNAS > Kantor 3D.
+10. Produksi: ganti server key produksi, MIDTRANS_LIVE "true", ulangi langkah 6.
+Domain sendiri: Hosting > Add custom domain, lalu ubah SITE_URL.

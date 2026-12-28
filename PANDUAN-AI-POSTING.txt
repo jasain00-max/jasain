@@ -1,0 +1,57 @@
+PANDUAN FITUR AI & POSTING OTOMATIS jasa.in
+(Selesaikan dulu PANDUAN.txt: situs sudah online dan login OPS berhasil.)
+
+RAHASIA: semua kunci/token HANYA diisi di secrets.json (lihat PANDUAN.txt langkah 6). Jangan taruh di GitHub, file situs, atau chat.
+Setelah mengubah: ulangi PANDUAN.txt langkah 6.
+
+A. AI PEMBUAT CAPTION
+1. Buka platform.claude.com, daftar/masuk.
+2. Isi saldo (Billing), karena pemakaian API berbayar. Pasang batas belanja.
+3. API Keys > Create Key > salin.
+4. secrets.json: ANTHROPIC_API_KEY = kunci tadi. (Opsional: AI_MODEL, bawaan claude-haiku-5-5)
+5. Uji: OPS > Marketing > isi topik > Jalankan Perintah. Draf harus muncul.
+
+B. FACEBOOK PAGE
+1. Siapkan Halaman Facebook (bukan profil pribadi) dan Anda adminnya.
+2. developers.facebook.com > My Apps > Create App (pilih kelola Halaman/Instagram).
+3. Graph API Explorer > pilih aplikasi > beri izin: pages_show_list,
+   pages_read_engagement, pages_manage_posts, instagram_basic,
+   instagram_content_publish > Generate Access Token.
+   (Jika Halaman dikelola lewat Business Manager, mungkin perlu ads_management, ads_read.)
+4. Access Token Debugger > Extend Access Token (token pengguna jangka panjang).
+5. Di Explorer, pakai token panjang itu, jalankan: me/accounts
+   Catat "id" (FB_PAGE_ID) dan "access_token" (FB_PAGE_TOKEN) milik Halaman Anda.
+6. secrets.json: FB_PAGE_ID, FB_PAGE_TOKEN.
+
+C. INSTAGRAM
+1. Ubah akun ke Profesional (Bisnis), lalu tautkan ke Halaman Facebook di atas.
+2. Explorer: FB_PAGE_ID?fields=instagram_business_account
+   Angka "id" di hasilnya = IG_USER_ID.
+3. secrets.json: IG_USER_ID (token memakai FB_PAGE_TOKEN).
+Catatan: setiap posting IG memakai gambar public/promo.jpg (harus JPEG).
+Ganti file itu dengan poster Anda (nama tetap) sebelum menerbitkan.
+
+D. THREADS
+1. Di aplikasi Meta, tambahkan use case "Threads API".
+2. App roles > Roles > Add People > Threads Tester (akun Anda), lalu TERIMA
+   undangannya dari pengaturan Threads.
+3. Buat token pengguna Threads dengan izin threads_basic, threads_content_publish.
+4. Pastikan token jangka panjang (60 hari).
+5. Ambil ID: https://graph.threads.net/v1.0/me?fields=id&access_token=TOKEN
+6. secrets.json: THREADS_USER_ID, THREADS_TOKEN.
+PENTING: perbarui token sebelum 60 hari (belum otomatis di aplikasi ini):
+   https://graph.threads.net/refresh_access_token?grant_type=th_refresh_token&access_token=TOKEN
+   Lalu ganti THREADS_TOKEN di secrets.json, lalu ulangi langkah 6. Pasang alarm tiap 50 hari.
+Teks Threads dipotong pada 500 karakter.
+
+E. UJI & PAKAI
+1. OPS > Marketing > Jalankan Perintah.
+2. Baca dan perbaiki caption. Cek harga, janji, dan fakta.
+3. Setujui & Terbitkan. Ini langsung tayang ke publik.
+4. Hasil per kanal: "terbit", "gagal", atau "belum diatur".
+   "gagal": lihat Firebase Console > Functions > Logs.
+   Jangan klik ulang jika sebagian sudah terbit, agar tidak dobel.
+
+Akses Meta untuk akun di luar peran aplikasi bisa memerlukan App Review.
+Menu Meta sering berubah; ikuti dokumentasi resmi jika nama tombol berbeda.
+TikTok belum didukung: posting manual.

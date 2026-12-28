@@ -1,0 +1,110 @@
+{
+ "rules": {
+  "admin_uid": {
+   ".read": "auth!=null"
+  },
+  "catalog": {
+   ".read": true,
+   ".write": "auth!=null && root.child('admin_uid').val()===auth.uid"
+  },
+  "settings": {
+   ".read": "auth!=null && root.child('admin_uid').val()===auth.uid",
+   ".write": "auth!=null && root.child('admin_uid').val()===auth.uid",
+   "adminWa": {
+    ".read": true
+   }
+  },
+  "ext": {
+   ".read": "auth!=null && root.child('admin_uid').val()===auth.uid",
+   ".write": "auth!=null && root.child('admin_uid').val()===auth.uid"
+  },
+  "audit": {
+   ".read": "auth!=null && root.child('admin_uid').val()===auth.uid",
+   ".write": "auth!=null && root.child('admin_uid').val()===auth.uid"
+  },
+  "users": {
+   ".read": "auth!=null && root.child('admin_uid').val()===auth.uid",
+   "$u": {
+    ".read": "auth!=null && auth.uid===$u",
+    ".write": "(auth!=null && root.child('admin_uid').val()===auth.uid) || (auth!=null && auth.uid===$u && newData.exists())",
+    ".validate": "newData.hasChildren(['role','name','hp','status'])",
+    "role": {
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && (newData.val()==='client' || newData.val()==='mitra'))"
+    },
+    "status": {
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.val()===(newData.parent().child('role').val()==='mitra'?'pending':'active'))"
+    }
+   }
+  },
+  "orders": {
+   ".indexOn": [
+    "uid",
+    "mitraId",
+    "status"
+   ],
+   ".read": "(auth!=null && root.child('admin_uid').val()===auth.uid) || (auth!=null && (query.orderByChild==='uid' || query.orderByChild==='mitraId') && query.equalTo===auth.uid) || (auth!=null && root.child('users/'+auth.uid+'/role').val()==='mitra' && root.child('users/'+auth.uid+'/status').val()==='active' && query.orderByChild==='status' && query.equalTo==='menunggu')",
+   "$o": {
+    ".write": "(auth!=null && root.child('admin_uid').val()===auth.uid) || (auth!=null && newData.exists() && ((!data.exists() && newData.child('uid').val()===auth.uid && newData.child('status').val()==='menunggu' && !newData.child('mitraId').exists()) || data.child('uid').val()===auth.uid || data.child('mitraId').val()===auth.uid || (root.child('users/'+auth.uid+'/role').val()==='mitra' && root.child('users/'+auth.uid+'/status').val()==='active' && data.child('status').val()==='menunggu' && newData.child('mitraId').val()===auth.uid)))",
+    "uid": {
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.val()===auth.uid)"
+    },
+    "service": {
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.val()===root.child('catalog/'+newData.parent().child('svcId').val()+'/name').val())"
+    },
+    "price": {
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.isNumber() && newData.val()===root.child('catalog/'+newData.parent().child('svcId').val()+'/price').val()+((newData.parent().child('area').val()==='Telukjambe Timur' || newData.parent().child('area').val()==='Telukjambe Barat') ? 10000 : (newData.parent().child('area').val()==='Kecamatan Lainnya' ? 15000 : 0)))"
+    },
+    "mitraId": {
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.val()===auth.uid && root.child('users/'+auth.uid+'/role').val()==='mitra' && root.child('users/'+auth.uid+'/status').val()==='active')"
+    },
+    "status": {
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.val()==='menunggu') || (newData.val()==='dibatalkan' && data.val()==='menunggu' && newData.parent().child('uid').val()===auth.uid) || (newData.parent().child('mitraId').val()===auth.uid && (data.val()==='menunggu' || data.val()==='diproses') && (newData.val()==='diproses' || newData.val()==='selesai'))"
+    },
+    "payStatus": {
+     ".validate": "data.val()===newData.val()"
+    },
+    ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || (!data.exists() && newData.hasChildren(['uid','svcId','service','area','price','status']) && !newData.child('payStatus').exists()) || (data.exists() && newData.child('uid').val()===data.child('uid').val() && newData.child('svcId').val()===data.child('svcId').val() && newData.child('service').val()===data.child('service').val() && newData.child('area').val()===data.child('area').val() && newData.child('price').val()===data.child('price').val() && newData.child('payStatus').val()===data.child('payStatus').val() && (!data.child('mitraId').exists() || newData.child('mitraId').val()===data.child('mitraId').val()) && newData.child('status').exists())",
+    "area": {
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || newData.val()==='Karawang Barat' || newData.val()==='Karawang Timur' || newData.val()==='Telukjambe Timur' || newData.val()==='Telukjambe Barat' || newData.val()==='Kecamatan Lainnya'"
+    },
+    "client": {
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val()"
+    },
+    "hp": {
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val()"
+    },
+    "addr": {
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val()"
+    },
+    "note": {
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val()"
+    }
+   }
+  },
+  "promos": {
+   ".read": true,
+   ".write": "auth!=null && root.child('admin_uid').val()===auth.uid",
+   "$p": {
+    ".validate": "newData.child('image').isString() && newData.child('image').val().length < 700000"
+   }
+  },
+  "news": {
+   ".read": true,
+   ".write": false
+  },
+  "private": {
+   ".read": "auth!=null && root.child('admin_uid').val()===auth.uid",
+   "$o": {
+    ".read": "(auth!=null && root.child('orders/'+$o+'/uid').val()===auth.uid) || (auth!=null && root.child('orders/'+$o+'/mitraId').val()===auth.uid)",
+    ".write": "(auth!=null && root.child('admin_uid').val()===auth.uid) || (auth!=null && root.child('orders/'+$o+'/uid').val()===auth.uid && !data.exists())"
+   }
+  },
+  "kyc": {
+   "$u": {
+    ".read": "auth!=null && root.child('admin_uid').val()===auth.uid",
+    ".write": "(auth!=null && root.child('admin_uid').val()===auth.uid) || (auth!=null && auth.uid===$u && !data.exists())",
+    ".validate": "newData.child('ktp').isString() && newData.child('ktp').val().length<600000 && newData.child('selfie').isString() && newData.child('selfie').val().length<600000"
+   }
+  }
+ }
+}

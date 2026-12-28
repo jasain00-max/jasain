@@ -1,0 +1,35 @@
+RILIS GRATIS jasa.in (Netlify + Firebase Spark). Disarankan pakai laptop (unggah folder dari HP sulit).
+
+1. FIREBASE (console.firebase.google.com, project jasa-in, paket Spark)
+   a. Authentication > aktifkan Email/Password > Add user: jasain00@gmail.com
+      (sandi baru, minimal 10 karakter). Salin UID.
+   b. Realtime Database > buat jika belum ada (Singapore).
+   c. Tab Rules: tempel seluruh isi database.rules.json > Publish.
+   d. Tab Data: tambah admin_uid = UID tadi.
+   e. Project settings > Service accounts > Generate new private key.
+      File ini SANGAT RAHASIA: jangan diunggah ke GitHub atau dikirim ke chat.
+
+2. GITHUB (github.com): buat repository PRIVATE, unggah isi ZIP yang sudah
+   diekstrak. Susunan folder harus tetap sama.
+
+3. NETLIFY (app.netlify.com): Add new project > Import dari GitHub > pilih
+   repository > Deploy. Lalu di Environment variables isi:
+     FIREBASE_CLIENT_EMAIL  = "client_email" dari file kunci
+     FIREBASE_PRIVATE_KEY   = "private_key" dari file kunci (tanpa tanda kutip)
+     MIDTRANS_SERVER_KEY    = kunci Sandbox (boleh menyusul)
+     MIDTRANS_LIVE          = false
+     SITE_URL               = https://NAMA-SITUS.netlify.app
+   Setelah itu: Deploys > Trigger deploy.
+
+4. Buka /jasain-ops.html (username Admin1) SEKALI agar kategori terisi.
+5. Uji: daftar mitra > setujui > pesan > ambil order.
+6. Pembayaran: Midtrans > Payment Notification URL =
+   https://NAMA-SITUS.netlify.app/api
+
+BIAYA
+- Netlify Free: 300 kredit/bulan, 1 deploy produksi = 15 kredit. Jika habis,
+  situs berhenti sampai bulan berikutnya. Jangan deploy berulang tanpa perlu.
+- Midtrans memotong biaya per transaksi.
+- AI caption (ANTHROPIC_API_KEY) berbayar. Kosongkan jika ingin Rp0.
+- Posting medsos: lihat PANDUAN-AI-POSTING.txt, nama kunci diisi di
+  Environment variables Netlify (bukan secrets.json).

@@ -1,0 +1,52 @@
+{
+ "database": {
+  "rules": "database.rules.json"
+ },
+ "functions": {
+  "source": "functions"
+ },
+ "hosting": {
+  "public": "public",
+  "ignore": [
+   "**/.*",
+   "_headers"
+  ],
+  "rewrites": [
+   {
+    "source": "/api",
+    "function": {
+     "functionId": "api",
+     "region": "asia-southeast1"
+    }
+   }
+  ],
+  "headers": [
+   {
+    "source": "**",
+    "headers": [
+     {
+      "key": "X-Frame-Options",
+      "value": "DENY"
+     },
+     {
+      "key": "X-Content-Type-Options",
+      "value": "nosniff"
+     },
+     {
+      "key": "Referrer-Policy",
+      "value": "strict-origin-when-cross-origin"
+     }
+    ]
+   },
+   {
+    "source": "**/*.@(html|js)",
+    "headers": [
+     {
+      "key": "Cache-Control",
+      "value": "no-cache"
+     }
+    ]
+   }
+  ]
+ }
+}
