@@ -199,7 +199,7 @@ if(!window.JASA_NO_GLOBAL_CSS){const s=document.createElement('style');s.textCon
 
 JASA.n8nSend = async (url,payload)=>{if(!url)return;try{await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});}catch(e){/* offline-safe */}};
 
-</script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script><script src="firebase-config.js"></script><script src="cloud.js"></script>
+</script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script><script src="firebase-config.js"></script><script src="cloud.js"></script><script src="notif.js"></script>
 <script>
 const app=document.getElementById('app');let tab='order',admin=null;
 function panel(){
