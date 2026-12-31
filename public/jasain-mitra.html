@@ -199,7 +199,7 @@ if(!window.JASA_NO_GLOBAL_CSS){const s=document.createElement('style');s.textCon
 
 JASA.n8nSend = async (url,payload)=>{if(!url)return;try{await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});}catch(e){/* offline-safe */}};
 
-</script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script><script src="firebase-config.js"></script><script src="cloud.js"></script><script src="notif.js"></script>
+</script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script><script src="firebase-config.js"></script><script src="ojek.js"></script><script src="cloud.js"></script><script src="notif.js"></script>
 <script>
 let me=null,tab='tugas';
 const app=document.getElementById('app');
@@ -250,13 +250,13 @@ function render(){
  const kpis=document.getElementById('kpis'), list=document.getElementById('list');
  if(!kpis||!list)return;
  const o=Object.values(window._ord||{});const mine=o.filter(x=>x.mitraId===me.id);
- const done=mine.filter(x=>x.status==='selesai'),sum=a=>a.reduce((s,x)=>s+x.price,0),pct=Number(window.JASA_KOMISI)||0,net=n=>Math.round(n*(100-pct)/100),ket=pct?' (setelah komisi '+pct+'%)':' (belum dipotong komisi)';
+ const done=mine.filter(x=>x.status==='selesai'),sum=a=>a.reduce((s,x)=>s+x.price,0),pct=Number(window.JASA_KOMISI)||0,net=a=>a.reduce((s,x)=>s+x.price-Math.round(x.price*komisi(x)/100),0),ket=pct?' (setelah komisi)':' (belum dipotong komisi)';
  kpis.innerHTML=`<div class="kpi"><div class="v">${mine.filter(x=>x.status==='diproses').length}</div><div class="l">Tugas Aktif</div></div>
- <div class="kpi"><div class="v">${o.filter(x=>x.status==='menunggu').length}</div><div class="l">Order Terbuka</div></div>
- <div class="kpi"><div class="v">${JASA.rp(net(sum(done)))}</div><div class="l">Order selesai${ket}</div></div>
- <div class="kpi"><div class="v">${JASA.rp(net(sum(done.filter(x=>x.payStatus==='LUNAS'))))}</div><div class="l">Sudah lunas online${ket}</div></div>`;
+ <div class="kpi"><div class="v">${o.filter(x=>x.status==='menunggu'&&bolehAmbil(x,me)).length}</div><div class="l">Order Terbuka</div></div>
+ <div class="kpi"><div class="v">${JASA.rp(net(done))}</div><div class="l">Order selesai${ket}</div></div>
+ <div class="kpi"><div class="v">${JASA.rp(net(done.filter(x=>x.payStatus==='LUNAS')))}</div><div class="l">Sudah lunas online${ket}</div></div>`;
  let rows;
- if(tab==='bursa')rows=o.filter(x=>x.status==='menunggu');
+ if(tab==='bursa')rows=o.filter(x=>x.status==='menunggu'&&bolehAmbil(x,me));
  else if(tab==='tugas')rows=mine.filter(x=>x.status==='diproses');
  else rows=mine.filter(x=>x.status==='selesai');
  list.innerHTML=rows.length?rows.map(x=>card(x)).join(''):'<div class="card" style="color:var(--mut)">Tidak ada order di tab ini.</div>';

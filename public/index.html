@@ -199,7 +199,7 @@ if(!window.JASA_NO_GLOBAL_CSS){const s=document.createElement('style');s.textCon
 
 JASA.n8nSend = async (url,payload)=>{if(!url)return;try{await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});}catch(e){/* offline-safe */}};
 
-</script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script><script src="firebase-config.js"></script><script src="cloud.js"></script>
+</script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script><script src="firebase-config.js"></script><script src="ojek.js"></script><script src="cloud.js"></script>
 <script>
 let selSvc=null, me=null;
 const app=document.getElementById('app');
@@ -249,7 +249,8 @@ function renderMain(){
    <div><label>Hari & Jam Layanan</label><input id="sched" type="datetime-local"></div>
    <div><label>Kecamatan (Area Karawang)</label><select id="area">${trOpts}</select></div>
   </div>
-  <label>Alamat Lengkap / Patokan</label><input id="addr">
+  <label>Alamat Lengkap / Patokan (ojek: titik jemput)</label><input id="addr">
+  <label>Tujuan (khusus ojek; tarif dikonfirmasi admin)</label><input id="tujuan">
   <label>Catatan Khusus (opsional — misal: Terapis Wanita/Pria)</label><textarea id="note" rows="2"></textarea>
   <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
    <div>Estimasi: <b id="tot" style="font-size:20px;color:var(--b)">Rp 0</b></div>
@@ -272,7 +273,8 @@ function renderMain(){
    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="c-${x.id}" ${x.status==='menunggu'?'disabled':''} placeholder="Pesan ke mitra…" style="flex:1;min-width:160px">
    <button class="btn g" onclick="sendChat('${x.id}')">Kirim</button>
    ${x.mitraHp?`<a class="btn o" target="_blank" href="${JASA.wa(x.mitraHp,'Halo, saya client jasa.in utk order '+x.id)}">💬 WA Mitra</a>`:''}
-   ${x.status!=='dibatalkan'&&!x.payStatus&&x.uid?`<button class="btn p" onclick="pay('${x.id}')">Bayar Online</button>`:''}
+   ${isOjek(x)&&x.status==='menunggu'?`<p><b>${x.tarifOk?'Tarif sudah dikonfirmasi: '+JASA.rp(x.price):'Menunggu konfirmasi tarif dari admin'}</b></p>`:''}
+   ${x.status!=='dibatalkan'&&!x.payStatus&&x.uid&&(!isOjek(x)||x.tarifOk)?`<button class="btn p" onclick="pay('${x.id}')">Bayar Online</button>`:''}
    ${x.status==='menunggu'?`<button class="btn d" onclick="cancel('${x.id}')">Batalkan</button>`:''}</div></div>`).join('')
    :'<p style="color:var(--mut)">Belum ada pesanan.</p>';});
 }
@@ -286,13 +288,15 @@ async function order(){if(busy)return;
  const addrVal=document.getElementById('addr').value, schedVal=document.getElementById('sched').value, areaIdx=document.getElementById('area').value, noteVal=document.getElementById('note').value;
  if(!addrVal||!schedVal)return JASA.toast('Lengkapi alamat & jadwal');
  if(new Date(schedVal)<new Date())return JASA.toast('Jadwal sudah lewat');
+ const ojek=isOjek({service:t.name}),tj=document.getElementById('tujuan').value.trim();
+ if(ojek&&!tj)return JASA.toast('Isi tujuan ojek');
  busy=true;const w=window.open('','_blank');let id;
  const fee=JASA.transport[areaIdx].fee,total=t.price+fee;
  const obj={uid:me.id,client:me.name,hp:me.hp,service:t.name,icon:t.icon,area:JASA.transport[areaIdx].area,
-  sched:schedVal,addr:addrVal,note:noteVal,price:total,status:'menunggu',chat:[],createdAt:Date.now()};
+  sched:schedVal,addr:addrVal,note:ojek?('Tujuan: '+tj+(noteVal?'. '+noteVal:'')):noteVal,price:total,status:'menunggu',chat:[],createdAt:Date.now()};
  try{id=await Store.push('orders',obj)}catch(e){w&&w.close();busy=false;return}
  JASA.n8nSend(JASA.n8n.intake,{id,...obj});
- const msg=encodeURIComponent(`*TAGIHAN JASA.IN*\nOrder: ${id}\nLayanan: ${t.name}\nArea: ${obj.area}\nJadwal: ${obj.sched}\nTotal: ${JASA.rp(total)}\nClient: ${me.name} (${me.identifier})\n\njasa.in, ${JASA.cp.alamat}`);
+ const msg=encodeURIComponent(`*TAGIHAN JASA.IN*\nOrder: ${id}\nLayanan: ${t.name}\nArea: ${obj.area}\nJadwal: ${obj.sched}\nTotal: ${JASA.rp(total)}${ojek?' (sementara, menunggu konfirmasi tarif)':''}\nClient: ${me.name} (${me.identifier})\n\njasa.in, ${JASA.cp.alamat}`);
  JASA.toast('Order diterbitkan — membuka tagihan otomatis');
  const u=`https://wa.me/${JASA.cp.waIntl}?text=${msg}`;if(w){w.opener=null;w.location.href=u}else location.href=u;busy=false;renderMain();}
 boot();

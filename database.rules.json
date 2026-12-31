@@ -33,6 +33,9 @@
     },
     "status": {
      ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.val()===(newData.parent().child('role').val()==='mitra'?'pending':'active'))"
+    },
+    "driver": {
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val()"
     }
    }
   },
@@ -55,7 +58,7 @@
      ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.isNumber() && newData.val()===root.child('catalog/'+newData.parent().child('svcId').val()+'/price').val()+((newData.parent().child('area').val()==='Telukjambe Timur' || newData.parent().child('area').val()==='Telukjambe Barat') ? 10000 : (newData.parent().child('area').val()==='Kecamatan Lainnya' ? 15000 : 0)))"
     },
     "mitraId": {
-     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.val()===auth.uid && root.child('users/'+auth.uid+'/role').val()==='mitra' && root.child('users/'+auth.uid+'/status').val()==='active')"
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.val()===auth.uid && root.child('users/'+auth.uid+'/role').val()==='mitra' && root.child('users/'+auth.uid+'/status').val()==='active' && (!newData.parent().child('service').val().matches(/ojek/i) || (newData.parent().child('tarifOk').val()===true && root.child('users/'+auth.uid+'/driver').val()===true)))"
     },
     "status": {
      ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.val()==='menunggu') || (newData.val()==='dibatalkan' && data.val()==='menunggu' && newData.parent().child('uid').val()===auth.uid) || (newData.parent().child('mitraId').val()===auth.uid && (data.val()==='menunggu' || data.val()==='diproses') && (newData.val()==='diproses' || newData.val()==='selesai'))"
@@ -77,6 +80,9 @@
      ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val()"
     },
     "note": {
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val()"
+    },
+    "tarifOk": {
      ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val()"
     }
    }
