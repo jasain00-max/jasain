@@ -284,4 +284,4 @@ async function sc(id){const inp=document.getElementById('c-'+id);if(!inp||!inp.v
  const o=await Store.get('orders');await Store.patch('orders/'+id,{chat:[...(o[id].chat||[]),{from:'mitra',text:v,at:Date.now()}]});}
 window._ord={};
 boot();
-</script><script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script></body></html>
+</script><script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script><script src="mata.js"></script></body></html>

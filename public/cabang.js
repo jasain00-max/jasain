@@ -2,7 +2,7 @@ firebase.initializeApp(window.JASA_FIREBASE);
 const A=firebase.auth(),db=p=>firebase.database().ref(p),$=i=>document.getElementById(i),rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let C,O={},U={},L={},P={},n=null,ac;
-const login=(t='')=>{$('m').innerHTML=`<div class="c"><label>Email</label><input id="e"><label>Sandi</label><input id="p" type="password"><button onclick="masuk()">Masuk</button><p>${t}</p></div>`};
+const login=(t='')=>{$('m').innerHTML=`<div class="c"><img src="icon-192.png" alt="jasa.in" width="96" height="96" style="display:block;margin:4px auto 12px;border-radius:20px"><label>Email</label><input id="e"><label>Sandi</label><input id="p" type="password"><button onclick="masuk()">Masuk</button><p>${t}</p></div>`};
 window.masuk=()=>{ac=ac||new AudioContext();A.signInWithEmailAndPassword($('e').value.trim(),$('p').value).catch(()=>login('Email atau sandi salah'))};
 window.keluar=()=>A.signOut().then(()=>location.reload());
 const bunyi=()=>{if(!ac)return;const o=ac.createOscillator();o.frequency.value=900;o.connect(ac.destination);o.start();o.stop(ac.currentTime+.6)};
