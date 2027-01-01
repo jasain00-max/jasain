@@ -268,7 +268,7 @@ function card(x){
  <small>📍 ${x.area} · 🗓 ${x.sched||'—'} · 💰 ${JASA.rp(x.price)} · 👤 ${JASA.esc(x.client)}<br>🏠 ${JASA.esc(x.addr||'')}${x.note?' · 📝 '+JASA.esc(x.note):''}</small>
  ${inBursa?`<button class="btn o" style="margin-top:10px" onclick="take('${x.id}')">🤝 Ambil Order</button>`:''}
  ${inTugas?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-   <button class="btn p" onclick="ci('${x.id}','check-in')">Check-In Lokasi</button>
+   <a class="btn g" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent((x.addr||'')+', '+x.area+', Karawang')}">🗺️ Buka Peta</a> ${/^Tujuan: /.test(x.note||'')?`<a class="btn g" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(x.addr+', Karawang')}&destination=${encodeURIComponent(x.note.slice(8).split('. ')[0]+', Karawang')}">Rute ke tujuan</a> `:''}<button class="btn p" onclick="ci('${x.id}','check-in')">Check-In Lokasi</button>
    <button class="btn g" onclick="ci('${x.id}','checkpoint')">Update Checkpoint</button>
    <button class="btn o" onclick="ci('${x.id}','selesai')">✔ Selesai</button>
    <a class="btn g" target="_blank" href="${JASA.wa(x.hp,'Halo '+JASA.esc(x.client)+', saya mitra jasa.in utk order '+x.id)}">💬 WA Client</a></div>`:''}
