@@ -23,7 +23,7 @@ const base2=render,db=p=>firebase.database().ref(p);
 render=async()=>{if(tab!=='cabang')return base2();
  const o=Object.values(await Store.get('orders')||{}),u=Object.values(await Store.get('users')||{}).filter(m=>m.role==='mitra'),l=Object.values((await db('laporan/krw1').once('value')).val()||{});
  const rekap=c=>{const a=o.filter(x=>(x.cabang||'pusat')===c),s=a.filter(x=>x.status==='selesai');return `${a.length} order, ${s.length} selesai, omzet ${JASA.rp(s.reduce((t,x)=>t+x.price,0))}, komisi ${JASA.rp(s.reduce((t,x)=>t+Math.round(x.price*komisi(x)/100),0))}`};
- document.getElementById('body').innerHTML=`<div class="card"><p><b>Pusat:</b> ${rekap('pusat')}</p><p><b>Cabang Karawang:</b> ${rekap('krw1')}</p></div>
+ document.getElementById('body').innerHTML=`<div class="card"><p><b>Pusat:</b> ${rekap('pusat')}</p><p><b>Cabang Karawang:</b> ${rekap('krw1')}</p><p>${teksBagi(o.filter(x=>x.cabang==='krw1'))}</p></div>
  <div class="card"><b>Penempatan mitra</b>${u.map(m=>`<p>${JASA.esc(m.name)} <button class="btn g" onclick="pindah('${m.id}','${m.cabang==='krw1'?'pusat':'krw1'}')">${m.cabang==='krw1'?'Cabang (pindah ke pusat)':'Pusat (pindah ke cabang)'}</button></p>`).join('')}</div>
  <div class="card"><b>Buat akun kepala cabang</b><label>Email</label><input id="ke"><label>Sandi awal (min 8)</label><input id="kp" type="password"><button class="btn p" onclick="buatKepala()">Buat akun</button></div>
  <div class="card"><b>Pesan dengan cabang</b>${l.map(m=>`<p><b>${JASA.esc(m.dari)}:</b> ${JASA.esc(m.text)}</p>`).join('')}<input id="pz"><button class="btn p" onclick="kirimCabang()">Kirim</button></div>`};
