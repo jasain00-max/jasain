@@ -237,7 +237,7 @@ async function doReg(){
 function svcCards(){return JASA.tarif.map(t=>`<div class="card svc ${selSvc===t.id?'on':''}" style="margin:0" onclick="pick('${t.id}')">
  <div style="font-size:28px">${t.icon}</div><b>${t.name}</b><div style="color:var(--b);font-weight:800">${JASA.rp(t.price)}</div>
  <small style="color:var(--mut)">${t.unit}</small></div>`).join('');}
-window.pick=id=>{const ids=['sched','area','addr','note'],v=ids.map(i=>document.getElementById(i).value);selSvc=id;renderMain();ids.forEach((i,n)=>document.getElementById(i).value=v[n]);document.getElementById('area').onchange();};
+window.pick=id=>{const ids=['sched','area','addr','tujuan','note'],v=ids.map(i=>document.getElementById(i).value);selSvc=id;renderMain();ids.forEach((i,n)=>document.getElementById(i).value=v[n]);document.getElementById('area').onchange();};
 function renderMain(){
  const trOpts=JASA.transport.map((t,i)=>`<option value="${i}">${t.area} ${t.fee?'(+Rp '+t.fee.toLocaleString('id-ID')+')':'(Gratis Transport)'}</option>`).join('');
  app.innerHTML=JASA.header('jasa.in — Pesan Jasa Harian','Halo '+me.name+' · Tarif transparan',
