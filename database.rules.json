@@ -23,7 +23,7 @@
    ".write": "auth!=null && root.child('admin_uid').val()===auth.uid"
   },
   "users": {
-   ".read": "auth!=null && root.child('admin_uid').val()===auth.uid",
+   ".read": "auth!=null && root.child('admin_uid').val()===auth.uid || (auth!=null && root.child('cabang_admin/'+auth.uid).exists() && query.orderByChild==='cabang' && query.equalTo===root.child('cabang_admin/'+auth.uid).val())",
    "$u": {
     ".read": "auth!=null && auth.uid===$u",
     ".write": "(auth!=null && root.child('admin_uid').val()===auth.uid) || (auth!=null && auth.uid===$u && newData.exists())",
@@ -36,18 +36,25 @@
     },
     "driver": {
      ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val()"
+    },
+    "cabang": {
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val()"
     }
-   }
+   },
+   ".indexOn": [
+    "cabang"
+   ]
   },
   "orders": {
    ".indexOn": [
     "uid",
     "mitraId",
-    "status"
+    "status",
+    "cabang"
    ],
-   ".read": "(auth!=null && root.child('admin_uid').val()===auth.uid) || (auth!=null && (query.orderByChild==='uid' || query.orderByChild==='mitraId') && query.equalTo===auth.uid) || (auth!=null && root.child('users/'+auth.uid+'/role').val()==='mitra' && root.child('users/'+auth.uid+'/status').val()==='active' && query.orderByChild==='status' && query.equalTo==='menunggu')",
+   ".read": "(auth!=null && root.child('admin_uid').val()===auth.uid) || (auth!=null && (query.orderByChild==='uid' || query.orderByChild==='mitraId') && query.equalTo===auth.uid) || (auth!=null && root.child('users/'+auth.uid+'/role').val()==='mitra' && root.child('users/'+auth.uid+'/status').val()==='active' && query.orderByChild==='status' && query.equalTo==='menunggu') || (auth!=null && root.child('cabang_admin/'+auth.uid).exists() && query.orderByChild==='cabang' && query.equalTo===root.child('cabang_admin/'+auth.uid).val())",
    "$o": {
-    ".write": "(auth!=null && root.child('admin_uid').val()===auth.uid) || (auth!=null && newData.exists() && ((!data.exists() && newData.child('uid').val()===auth.uid && newData.child('status').val()==='menunggu' && !newData.child('mitraId').exists()) || data.child('uid').val()===auth.uid || data.child('mitraId').val()===auth.uid || (root.child('users/'+auth.uid+'/role').val()==='mitra' && root.child('users/'+auth.uid+'/status').val()==='active' && data.child('status').val()==='menunggu' && newData.child('mitraId').val()===auth.uid)))",
+    ".write": "(auth!=null && root.child('admin_uid').val()===auth.uid) || (auth!=null && newData.exists() && ((!data.exists() && newData.child('uid').val()===auth.uid && newData.child('status').val()==='menunggu' && !newData.child('mitraId').exists()) || data.child('uid').val()===auth.uid || data.child('mitraId').val()===auth.uid || (root.child('users/'+auth.uid+'/role').val()==='mitra' && root.child('users/'+auth.uid+'/status').val()==='active' && data.child('status').val()==='menunggu' && newData.child('mitraId').val()===auth.uid))) || ((auth!=null && root.child('cabang_admin/'+auth.uid).exists() && root.child('cabang_admin/'+auth.uid).val()===data.child('cabang').val()) && newData.exists())",
     "uid": {
      ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.val()===auth.uid)"
     },
@@ -55,20 +62,20 @@
      ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.val()===root.child('catalog/'+newData.parent().child('svcId').val()+'/name').val())"
     },
     "price": {
-     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.isNumber() && newData.val()===root.child('catalog/'+newData.parent().child('svcId').val()+'/price').val()+((newData.parent().child('area').val()==='Telukjambe Timur' || newData.parent().child('area').val()==='Telukjambe Barat') ? 10000 : (newData.parent().child('area').val()==='Kecamatan Lainnya' ? 15000 : 0)))"
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.isNumber() && newData.val()===root.child('catalog/'+newData.parent().child('svcId').val()+'/price').val()+((newData.parent().child('area').val()==='Telukjambe Timur' || newData.parent().child('area').val()==='Telukjambe Barat') ? 10000 : (newData.parent().child('area').val()==='Kecamatan Lainnya' ? 15000 : (newData.parent().child('area').val().matches(/^(Rawamerta|Cikampek|Klari|Tanjungpura|Wadas)$/) ? 22000 : 0)))) || ((auth!=null && root.child('cabang_admin/'+auth.uid).exists() && root.child('cabang_admin/'+auth.uid).val()===newData.parent().child('cabang').val()) && newData.parent().child('service').val().matches(/ojek/i) && newData.isNumber() && newData.val()>0)"
     },
     "mitraId": {
-     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.val()===auth.uid && root.child('users/'+auth.uid+'/role').val()==='mitra' && root.child('users/'+auth.uid+'/status').val()==='active' && (!newData.parent().child('service').val().matches(/ojek/i) || (newData.parent().child('tarifOk').val()===true && root.child('users/'+auth.uid+'/driver').val()===true)))"
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.val()===auth.uid && root.child('users/'+auth.uid+'/role').val()==='mitra' && root.child('users/'+auth.uid+'/status').val()==='active' && (root.child('users/'+auth.uid+'/cabang').exists() ? root.child('users/'+auth.uid+'/cabang').val() : 'pusat')===(newData.parent().child('cabang').exists() ? newData.parent().child('cabang').val() : 'pusat') && (!newData.parent().child('service').val().matches(/ojek/i) || (newData.parent().child('tarifOk').val()===true && root.child('users/'+auth.uid+'/driver').val()===true)))"
     },
     "status": {
-     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.val()==='menunggu') || (newData.val()==='dibatalkan' && data.val()==='menunggu' && newData.parent().child('uid').val()===auth.uid) || (newData.parent().child('mitraId').val()===auth.uid && (data.val()==='menunggu' || data.val()==='diproses') && (newData.val()==='diproses' || newData.val()==='selesai'))"
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.val()==='menunggu') || (newData.val()==='dibatalkan' && data.val()==='menunggu' && newData.parent().child('uid').val()===auth.uid) || (newData.parent().child('mitraId').val()===auth.uid && (data.val()==='menunggu' || data.val()==='diproses') && (newData.val()==='diproses' || newData.val()==='selesai')) || ((auth!=null && root.child('cabang_admin/'+auth.uid).exists() && root.child('cabang_admin/'+auth.uid).val()===newData.parent().child('cabang').val()) && data.val()==='menunggu' && newData.val()==='dibatalkan')"
     },
     "payStatus": {
      ".validate": "data.val()===newData.val()"
     },
-    ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || (!data.exists() && newData.hasChildren(['uid','svcId','service','area','price','status']) && !newData.child('payStatus').exists()) || (data.exists() && newData.child('uid').val()===data.child('uid').val() && newData.child('svcId').val()===data.child('svcId').val() && newData.child('service').val()===data.child('service').val() && newData.child('area').val()===data.child('area').val() && newData.child('price').val()===data.child('price').val() && newData.child('payStatus').val()===data.child('payStatus').val() && (!data.child('mitraId').exists() || newData.child('mitraId').val()===data.child('mitraId').val()) && newData.child('status').exists())",
+    ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || (!data.exists() && newData.hasChildren(['uid','svcId','service','area','price','status','cabang']) && !newData.child('payStatus').exists()) || (data.exists() && newData.child('uid').val()===data.child('uid').val() && newData.child('svcId').val()===data.child('svcId').val() && newData.child('service').val()===data.child('service').val() && newData.child('area').val()===data.child('area').val() && newData.child('price').val()===data.child('price').val() && newData.child('payStatus').val()===data.child('payStatus').val() && (!data.child('mitraId').exists() || newData.child('mitraId').val()===data.child('mitraId').val()) && newData.child('status').exists() && newData.child('cabang').val()===data.child('cabang').val()) || ((auth!=null && root.child('cabang_admin/'+auth.uid).exists() && root.child('cabang_admin/'+auth.uid).val()===data.child('cabang').val()) && data.child('status').val()==='menunggu' && !newData.child('mitraId').exists() && newData.child('uid').val()===data.child('uid').val() && newData.child('svcId').val()===data.child('svcId').val() && newData.child('service').val()===data.child('service').val() && newData.child('area').val()===data.child('area').val() && newData.child('cabang').val()===data.child('cabang').val() && newData.child('payStatus').val()===data.child('payStatus').val() && (newData.child('price').val()===data.child('price').val() || data.child('service').val().matches(/ojek/i)))",
     "area": {
-     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || newData.val()==='Karawang Barat' || newData.val()==='Karawang Timur' || newData.val()==='Telukjambe Timur' || newData.val()==='Telukjambe Barat' || newData.val()==='Kecamatan Lainnya'"
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || newData.val()==='Karawang Barat' || newData.val()==='Karawang Timur' || newData.val()==='Telukjambe Timur' || newData.val()==='Telukjambe Barat' || newData.val()==='Kecamatan Lainnya' || newData.val().matches(/^(Rawamerta|Cikampek|Klari|Tanjungpura|Wadas)$/)"
     },
     "client": {
      ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val()"
@@ -83,7 +90,10 @@
      ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val()"
     },
     "tarifOk": {
-     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val()"
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (auth!=null && root.child('cabang_admin/'+auth.uid).exists() && root.child('cabang_admin/'+auth.uid).val()===newData.parent().child('cabang').val())"
+    },
+    "cabang": {
+     ".validate": "(auth!=null && root.child('admin_uid').val()===auth.uid) || data.val()===newData.val() || (!data.exists() && newData.val()===(newData.parent().child('area').val().matches(/^(Rawamerta|Cikampek|Klari|Tanjungpura|Wadas)$/) ? 'krw1' : 'pusat'))"
     }
    }
   },
@@ -101,7 +111,7 @@
   "private": {
    ".read": "auth!=null && root.child('admin_uid').val()===auth.uid",
    "$o": {
-    ".read": "(auth!=null && root.child('orders/'+$o+'/uid').val()===auth.uid) || (auth!=null && root.child('orders/'+$o+'/mitraId').val()===auth.uid)",
+    ".read": "(auth!=null && root.child('orders/'+$o+'/uid').val()===auth.uid) || (auth!=null && root.child('orders/'+$o+'/mitraId').val()===auth.uid) || (auth!=null && root.child('cabang_admin/'+auth.uid).exists() && root.child('cabang_admin/'+auth.uid).val()===root.child('orders/'+$o+'/cabang').val())",
     ".write": "(auth!=null && root.child('admin_uid').val()===auth.uid) || (auth!=null && root.child('orders/'+$o+'/uid').val()===auth.uid && !data.exists())"
    }
   },
@@ -110,6 +120,23 @@
     ".read": "auth!=null && root.child('admin_uid').val()===auth.uid",
     ".write": "(auth!=null && root.child('admin_uid').val()===auth.uid) || (auth!=null && auth.uid===$u && !data.exists())",
     ".validate": "newData.child('ktp').isString() && newData.child('ktp').val().length<600000 && newData.child('selfie').isString() && newData.child('selfie').val().length<600000"
+   }
+  },
+  "cabang_admin": {
+   ".read": "(auth!=null && root.child('admin_uid').val()===auth.uid)",
+   "$u": {
+    ".read": "auth!=null && auth.uid===$u",
+    ".write": "(auth!=null && root.child('admin_uid').val()===auth.uid)"
+   }
+  },
+  "laporan": {
+   ".read": "(auth!=null && root.child('admin_uid').val()===auth.uid)",
+   "$b": {
+    ".read": "(auth!=null && root.child('cabang_admin/'+auth.uid).exists() && root.child('cabang_admin/'+auth.uid).val()===$b)",
+    "$m": {
+     ".write": "(auth!=null && root.child('admin_uid').val()===auth.uid) || ((auth!=null && root.child('cabang_admin/'+auth.uid).exists() && root.child('cabang_admin/'+auth.uid).val()===$b) && !data.exists())",
+     ".validate": "newData.child('text').isString() && newData.child('text').val().length<1000 && newData.child('dari').val()===((auth!=null && root.child('admin_uid').val()===auth.uid) ? 'Pusat' : 'Cabang')"
+    }
    }
   }
  }

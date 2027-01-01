@@ -18,3 +18,17 @@ window.resetPw=async id=>{const p=prompt('Pastikan permintaan datang dari WA ter
  JASA.toast(r.ok?'Sandi diganti, kirim ke pemilik akun':(await r.json().catch(()=>({}))).error||'Gagal')};
 window.setDriver=async(id,on)=>{if(on&&!confirm('SIM C dan STNK mitra ini sudah Anda periksa?'))return;await Store.patch('users/'+id,{driver:!!on});await JASA.log('DRIVER '+(on?'aktif ':'nonaktif ')+id,'Admin');render()};
 window.setTarif=async id=>{const x=(await Store.get('orders'))[id];const v=prompt('Jemput: '+x.addr+'\n'+x.note+'\nTarif total (Rp, angka saja):',x.price);if(v===null)return;const n=Number(v);if(!Number.isInteger(n)||n<=0)return JASA.toast('Tarif tidak valid');await Store.patch('orders/'+id,{price:n,tarifOk:true});await JASA.log('TARIF '+id+' '+n,'Admin');render()};
+
+const base2=render,db=p=>firebase.database().ref(p);
+render=async()=>{if(tab!=='cabang')return base2();
+ const o=Object.values(await Store.get('orders')||{}),u=Object.values(await Store.get('users')||{}).filter(m=>m.role==='mitra'),l=Object.values((await db('laporan/krw1').once('value')).val()||{});
+ const rekap=c=>{const a=o.filter(x=>(x.cabang||'pusat')===c),s=a.filter(x=>x.status==='selesai');return `${a.length} order, ${s.length} selesai, omzet ${JASA.rp(s.reduce((t,x)=>t+x.price,0))}, komisi ${JASA.rp(s.reduce((t,x)=>t+Math.round(x.price*komisi(x)/100),0))}`};
+ document.getElementById('body').innerHTML=`<div class="card"><p><b>Pusat:</b> ${rekap('pusat')}</p><p><b>Cabang Karawang:</b> ${rekap('krw1')}</p></div>
+ <div class="card"><b>Penempatan mitra</b>${u.map(m=>`<p>${JASA.esc(m.name)} <button class="btn g" onclick="pindah('${m.id}','${m.cabang==='krw1'?'pusat':'krw1'}')">${m.cabang==='krw1'?'Cabang (pindah ke pusat)':'Pusat (pindah ke cabang)'}</button></p>`).join('')}</div>
+ <div class="card"><b>Buat akun kepala cabang</b><label>Email</label><input id="ke"><label>Sandi awal (min 8)</label><input id="kp" type="password"><button class="btn p" onclick="buatKepala()">Buat akun</button></div>
+ <div class="card"><b>Pesan dengan cabang</b>${l.map(m=>`<p><b>${JASA.esc(m.dari)}:</b> ${JASA.esc(m.text)}</p>`).join('')}<input id="pz"><button class="btn p" onclick="kirimCabang()">Kirim</button></div>`};
+window.pindah=async(id,c)=>{await Store.patch('users/'+id,{cabang:c});render()};
+window.kirimCabang=async()=>{const text=document.getElementById('pz').value.trim();if(!text)return;await db('laporan/krw1').push().set({dari:'Pusat',text,at:Date.now()});render()};
+window.buatKepala=async()=>{const e=document.getElementById('ke').value.trim(),p=document.getElementById('kp').value;if(p.length<8)return JASA.toast('Sandi minimal 8 karakter');
+ const app2=firebase.apps.find(a=>a.name==='k')||firebase.initializeApp(window.JASA_FIREBASE,'k');
+ try{await app2.auth().setPersistence('none');const c=await app2.auth().createUserWithEmailAndPassword(e,p);await db('cabang_admin/'+c.user.uid).set('krw1');await app2.auth().signOut();JASA.toast('Akun kepala cabang dibuat')}catch(x){JASA.toast('Gagal: '+(x.code||x.message))}};

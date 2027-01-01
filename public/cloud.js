@@ -33,7 +33,7 @@ Store.set=(p,v)=>R(p).set(p==='catalog'?Object.fromEntries(v.map(t=>[t.id,t])):v
 Store.patch=(p,v)=>R(p).update(v).catch(e=>{JASA.toast('Ditolak server');throw e});
 Store.push=async(p,o)=>{const id='SPK-'+R(p).push().key.slice(-8).replace(/[^\w]/g,'x');const t=JASA.tarif.find(t=>t.name===o.service);
  const {client='',hp='',addr='',note='',...pub}=o,no=e=>{JASA.toast('Order ditolak server');throw e};
- await R(p+'/'+id).set({...pub,id,svcId:t?t.id:''}).catch(no);
+ await R(p+'/'+id).set({...pub,id,svcId:t?t.id:'',cabang:cabangOf(pub.area)}).catch(no);
  await R('private/'+id).set({client,hp,addr,note}).catch(async e=>{await R(p+'/'+id).update({status:'dibatalkan'});no(e)});return id};
 Store.subscribe=async(p,cb)=>{await ready;(subs[p]||[]).forEach(f=>f());const qs=p==='orders'?queries():[R(p)],part=[];
  let n=0;subs[p]=qs.map((q,i)=>{const h=q.on('value',async s=>{part[i]=s.val();const v=Object.assign({},...part),m=++n;if(p!=='orders')return cb(v);const w=await withPrivate(safe(v));if(m===n)cb(w)});return()=>q.off('value',h)})};

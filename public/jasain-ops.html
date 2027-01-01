@@ -206,7 +206,7 @@ function panel(){
  app.innerHTML=JASA.header('jasa.in OPS','Panel Pengelola Ekosistem',
   `<a class="jchip" href="jasain-office3d.html">🏢 Kantor 3D</a><span class="jchip">🛡️ ${JASA.esc(admin.name)}</span><button class="jchip" style="cursor:pointer" onclick="logoutOps()">Logout</button>`)+
  `<div class="wrap"><div class="grid g4" id="kpi"></div>
- <div class="tabs" id="tabs">${['order','keuangan','mitra','client','layanan','sosial','marketing','integrasi','audit'].map(t=>`<button data-t="${t}" class="${t===tab?'on':''}">${({order:'Orderan',keuangan:'Keuangan',mitra:'Mitra',client:'Client',layanan:'Kategori Jasa',sosial:'Media Sosial',marketing:'Marketing',integrasi:'Integrasi',audit:'Audit & Admin'})[t]}</button>`).join('')}</div>
+ <div class="tabs" id="tabs">${['order','cabang','keuangan','mitra','client','layanan','sosial','marketing','integrasi','audit'].map(t=>`<button data-t="${t}" class="${t===tab?'on':''}">${({order:'Orderan',cabang:'Cabang',keuangan:'Keuangan',mitra:'Mitra',client:'Client',layanan:'Kategori Jasa',sosial:'Media Sosial',marketing:'Marketing',integrasi:'Integrasi',audit:'Audit & Admin'})[t]}</button>`).join('')}</div>
  <div id="body"></div></div>`+JASA.footer(' · <a href="index.html">Client</a><a href="jasain-mitra.html">Mitra</a>');
  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;panel();});
  Store.subscribe('orders',()=>{updateKpi();if(tab==='order')render()});
